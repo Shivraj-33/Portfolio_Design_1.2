@@ -1,15 +1,30 @@
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { ArrowRight, FileText } from 'lucide-react';
 import { profileData } from '../data/profile';
 import { PortraitFrame } from './PortraitFrame';
 import { useCvModal } from './CvPreviewModal';
+import { MagneticAction, TiltCard } from './motion/InteractivePrimitives';
 
 export function HeroSection() {
   const { openCvModal } = useCvModal();
+  const prefersReduced = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+
+  const backdropY = useTransform(scrollYProgress, [0, 1], [0, prefersReduced ? 0 : 28]);
+  const frameY = useTransform(scrollYProgress, [0, 1], [0, prefersReduced ? 0 : -18]);
 
   return (
-    <section className="relative overflow-x-clip border-b border-[#12263F]/15 bg-[#F4F6F9]">
+    <section
+      ref={sectionRef}
+      className="relative overflow-x-clip border-b border-[#12263F]/15 bg-[#F4F6F9]"
+    >
       {/* Subtle architectural broadsheet grid hairlines */}
       <div
         aria-hidden="true"
@@ -26,13 +41,19 @@ export function HeroSection() {
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
           {/* Left Editorial Column */}
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0.85, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-7"
           >
             <div className="flex items-center gap-3">
-              <span className="h-px w-8 bg-[#B86B43]" aria-hidden="true" />
+              <motion.span
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 0.4, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+                className="h-px w-8 origin-left bg-[#B86B43]"
+                aria-hidden="true"
+              />
               <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#98522E]">
                 {profileData.kicker}
               </p>
@@ -62,44 +83,55 @@ export function HeroSection() {
             </blockquote>
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Link
-                to="/about"
-                className="inline-flex items-center gap-2.5 bg-[#12263F] px-6 py-3.5 text-sm font-medium text-[#F4F6F9] transition-colors duration-150 hover:bg-[#98522E] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B86B43]"
-              >
-                <span>Explore My Profile</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+              <MagneticAction strength={0.25}>
+                <Link
+                  to="/about"
+                  className="group inline-flex items-center gap-2.5 bg-[#12263F] px-6 py-3.5 text-sm font-medium text-[#F4F6F9] transition-colors duration-150 hover:bg-[#98522E] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B86B43]"
+                >
+                  <span>Explore Profile</span>
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </MagneticAction>
 
-              <button
-                type="button"
-                onClick={openCvModal}
-                className="inline-flex items-center gap-2 border border-[#12263F]/30 bg-white px-6 py-3.5 text-sm font-medium text-[#12263F] transition-colors duration-150 hover:border-[#98522E] hover:text-[#98522E] hover:bg-[#FAFBFD] whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12263F]"
-              >
-                <FileText className="h-4 w-4 text-[#98522E]" aria-hidden="true" />
-                <span>Preview &amp; Download CV</span>
-              </button>
+              <MagneticAction strength={0.2}>
+                <button
+                  type="button"
+                  onClick={openCvModal}
+                  className="inline-flex items-center gap-2 border border-[#12263F]/30 bg-white px-6 py-3.5 text-sm font-medium text-[#12263F] transition-colors duration-150 hover:border-[#98522E] hover:text-[#98522E] hover:bg-[#FAFBFD] whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12263F]"
+                >
+                  <FileText className="h-4 w-4 text-[#98522E]" aria-hidden="true" />
+                  <span>Preview &amp; Download CV</span>
+                </button>
+              </MagneticAction>
             </div>
           </motion.div>
 
-          {/* Right Portrait Column with Architectural Prussian Indigo Backdrop & Copper Frame */}
+          {/* Right Portrait Column with Parallax & Interactive 3D Tilt Frame */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0.85, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.36, delay: 0.04, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-5"
           >
             <div className="relative pl-0 sm:pl-4 pt-0 sm:pt-4">
-              <div
+              <motion.div
                 aria-hidden="true"
+                style={{ y: backdropY }}
                 className="pointer-events-none absolute bottom-10 left-0 right-4 top-0 hidden bg-[#12263F] sm:block"
               />
-              <div
+              <motion.div
                 aria-hidden="true"
+                style={{ y: frameY }}
                 className="pointer-events-none absolute -bottom-2 -right-2 left-8 top-8 hidden border border-[#B86B43]/65 sm:block"
               />
-              <div className="relative bg-[#F4F6F9] p-2 border border-[#12263F]/15">
-                <PortraitFrame variant="hero" />
-              </div>
+              <TiltCard maxTilt={4} glareOpacity={0.1}>
+                <div className="relative bg-[#F4F6F9] p-2 border border-[#12263F]/15 shadow-[0_24px_48px_-28px_rgba(18,38,63,0.38)]">
+                  <PortraitFrame variant="hero" />
+                </div>
+              </TiltCard>
             </div>
           </motion.div>
         </div>

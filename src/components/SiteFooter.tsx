@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
-import { FileText } from 'lucide-react';
+import { ExternalLink, FileText } from 'lucide-react';
 import { profileData } from '../data/profile';
 import { useCvModal } from './CvPreviewModal';
+import { MagneticAction } from './motion/InteractivePrimitives';
 
 const primaryFooterLinks = [
   { to: '/', label: 'Home' },
@@ -43,14 +44,16 @@ export function SiteFooter() {
               {profileData.footerStatement}
             </p>
             <div className="mt-6">
-              <button
-                type="button"
-                onClick={openCvModal}
-                className="inline-flex items-center gap-2 border border-[#D68D66]/60 bg-[#0B1829]/50 px-4 py-2 text-xs font-medium text-[#F4F6F9] hover:bg-[#98522E] hover:border-[#D68D66] transition-colors cursor-pointer"
-              >
-                <FileText className="h-3.5 w-3.5 text-[#D68D66]" aria-hidden="true" />
-                <span>Preview &amp; Print CV</span>
-              </button>
+              <MagneticAction strength={0.2}>
+                <button
+                  type="button"
+                  onClick={openCvModal}
+                  className="inline-flex items-center gap-2 border border-[#D68D66]/70 bg-[#0B1829]/60 px-4 py-2.5 text-xs font-medium text-[#F4F6F9] hover:bg-[#98522E] hover:border-[#D68D66] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <FileText className="h-3.5 w-3.5 text-[#D68D66]" aria-hidden="true" />
+                  <span>Preview &amp; Download CV</span>
+                </button>
+              </MagneticAction>
             </div>
           </div>
 
@@ -65,7 +68,7 @@ export function SiteFooter() {
                   <Link
                     key={item.to}
                     to={item.to}
-                    className="block text-[#F4F6F9]/80 hover:text-white transition-colors"
+                    className="block text-[#F4F6F9]/80 hover:text-white hover:translate-x-0.5 transition-all duration-150"
                   >
                     {item.label}
                   </Link>
@@ -76,7 +79,7 @@ export function SiteFooter() {
                   <Link
                     key={item.to}
                     to={item.to}
-                    className="block text-[#F4F6F9]/80 hover:text-white transition-colors"
+                    className="block text-[#F4F6F9]/80 hover:text-white hover:translate-x-0.5 transition-all duration-150"
                   >
                     {item.label}
                   </Link>
@@ -100,11 +103,28 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-[#F4F6F9]/15 pt-6 text-xs text-[#F4F6F9]/65 sm:flex-row sm:items-center sm:justify-between">
-          <p className="tabular-nums">
-            &copy; {currentYear} {profileData.fullName}. Academic Leadership Portfolio.
+        <div className="mt-12 flex flex-col gap-3 border-t border-[#F4F6F9]/15 pt-6 text-xs text-[#F4F6F9]/70 md:flex-row md:items-center md:justify-between">
+          <div className="space-y-1">
+            <p className="tabular-nums">
+              &copy; {currentYear} {profileData.fullName}. Academic Leadership Portfolio.
+            </p>
+            <p className="text-[#F4F6F9]/60">
+              (Sample Portfolio Template). All illustrative content.
+            </p>
+          </div>
+
+          <p className="text-[#F4F6F9]/80">
+            Designed By{' '}
+            <a
+              href="https://dypcoeiincubationcentre.com/index.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-medium text-[#D68D66] underline decoration-[#D68D66]/50 underline-offset-4 hover:text-white hover:decoration-white transition-colors"
+            >
+              <span>Incubation center</span>
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            </a>
           </p>
-          <p>Executive Academic Editorial Showcase · Modular Multi-Client Template</p>
         </div>
       </div>
     </footer>

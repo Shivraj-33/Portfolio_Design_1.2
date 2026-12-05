@@ -81,12 +81,12 @@ export function MainLayout({ children }: MainLayoutProps) {
       </a>
       <SiteHeader />
       <ReadingProgress />
-      <main id="main-content" className="flex-1">
+      <main id="main-content" className="flex-1 overflow-x-clip">
         <motion.div
           key={location.pathname}
-          initial={{ opacity: 0, y: 6 }}
+          initial={{ opacity: 0.75, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
         >
           {children}
           <NextChapterNav />

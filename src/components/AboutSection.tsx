@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { profileData } from '../data/profile';
 import { EditorialImage } from './EditorialImage';
+import { MagneticAction, TiltCard } from './motion/InteractivePrimitives';
 
 interface AboutSectionProps {
   embedded?: boolean;
@@ -20,13 +21,15 @@ export function AboutSection({ embedded = false }: AboutSectionProps) {
         className="lg:col-span-5"
       >
         <figure>
-          <div className="border border-[#12263F]/15 p-2 bg-[#F4F6F9]">
-            <EditorialImage
-              src="/src/assets/images/academic_library_archive_1796142246102.jpg"
-              alt="Commerce and finance academic reading room representing scholarly research heritage"
-              aspectClass="aspect-[4/3]"
-            />
-          </div>
+          <TiltCard maxTilt={4.5} glareOpacity={0.12}>
+            <div className="border border-[#12263F]/15 p-2 bg-[#F4F6F9]">
+              <EditorialImage
+                src="/src/assets/images/academic_library_archive_1796142246102.jpg"
+                alt="Commerce and finance academic reading room representing scholarly research heritage"
+                aspectClass="aspect-[4/3]"
+              />
+            </div>
+          </TiltCard>
           <figcaption className="mt-3 text-xs italic font-serif text-[#556272]">
             Scholarly Stewardship — Finance, Banking &amp; Management Education Archive
           </figcaption>
@@ -73,13 +76,18 @@ export function AboutSection({ embedded = false }: AboutSectionProps) {
         </div>
 
         <div className="mt-7">
-          <Link
-            to="/about"
-            className="inline-flex items-center gap-2 border border-[#12263F] px-5 py-2.5 text-sm font-medium text-[#12263F] hover:bg-[#12263F] hover:text-[#F4F6F9] transition-colors whitespace-nowrap"
-          >
-            <span>Read Full Biography</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          <MagneticAction strength={0.22}>
+            <Link
+              to="/about"
+              className="group inline-flex items-center gap-2 border border-[#12263F] px-5 py-2.5 text-sm font-medium text-[#12263F] hover:bg-[#12263F] hover:text-[#F4F6F9] transition-colors whitespace-nowrap"
+            >
+              <span>Read Full Biography</span>
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </Link>
+          </MagneticAction>
         </div>
       </motion.div>
     </div>

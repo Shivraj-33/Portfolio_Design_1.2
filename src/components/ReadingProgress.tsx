@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 
 export function ReadingProgress() {
   const [progress, setProgress] = useState(0);
+  const { pathname } = useLocation();
 
   useEffect(() => {
     let rafId = 0;
@@ -26,16 +28,18 @@ export function ReadingProgress() {
       });
     };
 
+    const routeTimer = window.setTimeout(updateProgress, 320);
     updateProgress();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
 
     return () => {
+      window.clearTimeout(routeTimer);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [pathname]);
 
   return (
     <div

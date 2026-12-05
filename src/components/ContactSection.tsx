@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { CheckCircle2, AlertCircle, Send } from 'lucide-react';
 import { profileData } from '../data/profile';
+import { MagneticAction } from './motion/InteractivePrimitives';
 
 interface FormState {
   fullName: string;
@@ -337,14 +338,16 @@ export function ContactSection() {
               </div>
 
               <div className="pt-2">
-                <button
-                  type="submit"
-                  disabled={status === 'submitting'}
-                  className="inline-flex items-center gap-2 bg-[#12263F] px-6 py-3 text-sm font-medium text-[#F4F6F9] hover:bg-[#98522E] disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <Send className="h-4 w-4" aria-hidden="true" />
-                  <span>{status === 'submitting' ? 'Submitting Inquiry...' : 'Submit Inquiry'}</span>
-                </button>
+                <MagneticAction strength={0.22}>
+                  <button
+                    type="submit"
+                    disabled={status === 'submitting'}
+                    className="inline-flex items-center gap-2 bg-[#12263F] px-6 py-3 text-sm font-medium text-[#F4F6F9] hover:bg-[#98522E] disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <Send className="h-4 w-4" aria-hidden="true" />
+                    <span>{status === 'submitting' ? 'Submitting Inquiry...' : 'Submit Inquiry'}</span>
+                  </button>
+                </MagneticAction>
               </div>
             </form>
           )}

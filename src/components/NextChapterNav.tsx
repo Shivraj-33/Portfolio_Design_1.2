@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
+import { MagneticAction } from './motion/InteractivePrimitives';
 
 interface ChapterLink {
   path: string;
@@ -12,8 +13,8 @@ const chapterSequence: ChapterLink[] = [
   {
     path: '/',
     chapter: '01',
-    title: 'Overview & Broadsheet',
-    description: 'Return to the executive portfolio overview and interactive chapter index.',
+    title: 'Executive Overview',
+    description: 'Return to the executive portfolio hub and multipage directory.',
   },
   {
     path: '/about',
@@ -94,13 +95,18 @@ export function NextChapterNav() {
             </p>
           </div>
 
-          <Link
-            to={nextChapter.path}
-            className="inline-flex items-center gap-3 self-start bg-[#12263F] px-6 py-3.5 text-sm font-medium text-[#F4F6F9] transition-colors duration-150 hover:bg-[#98522E] whitespace-nowrap shrink-0 sm:self-center"
-          >
-            <span>Next: {nextChapter.title}</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          <MagneticAction strength={0.22}>
+            <Link
+              to={nextChapter.path}
+              className="group inline-flex items-center gap-3 self-start bg-[#12263F] px-6 py-3.5 text-sm font-medium text-[#F4F6F9] transition-colors duration-150 hover:bg-[#98522E] whitespace-nowrap shrink-0 sm:self-center"
+            >
+              <span>Next: {nextChapter.title}</span>
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </Link>
+          </MagneticAction>
         </div>
       </div>
     </section>

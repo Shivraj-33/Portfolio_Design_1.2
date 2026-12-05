@@ -1,5 +1,6 @@
 import { PageBanner } from '../components/PageBanner';
 import { EducationTimeline } from '../components/EducationTimeline';
+import { RevealBlock, TiltCard } from '../components/motion/InteractivePrimitives';
 import { professionalDevelopment } from '../data/education';
 
 export function AcademicJourney() {
@@ -14,41 +15,42 @@ export function AcademicJourney() {
 
       <section className="border-b border-[#12263F]/12 bg-[#F4F6F9] py-16 sm:py-20">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
-          <div className="mb-10">
+          <RevealBlock className="mb-10">
             <p className="text-xs font-medium tracking-[0.16em] uppercase text-[#98522E]">
               Chronological Record
             </p>
             <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-semibold text-[#12263F]">
               Academic Degrees &amp; Qualifications
             </h2>
-          </div>
+          </RevealBlock>
           <EducationTimeline />
         </div>
       </section>
 
       <section className="bg-[#FFFFFF] py-16 sm:py-20">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
-          <div className="mb-10">
+          <RevealBlock className="mb-10">
             <p className="text-xs font-medium tracking-[0.16em] uppercase text-[#98522E]">
               Continuous Academic Service
             </p>
             <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-semibold text-[#12263F]">
               Professional Development &amp; Quality Assurance
             </h2>
-          </div>
+          </RevealBlock>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {professionalDevelopment.map((item) => (
-              <article
-                key={item.id}
-                className="border border-[#12263F]/12 bg-[#FAFBFD] p-6 sm:p-7"
-              >
-                <p className="text-xs font-mono text-[#98522E]">{item.category}</p>
-                <h3 className="mt-2 font-serif text-xl sm:text-2xl font-semibold text-[#12263F]">
-                  {item.title}
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed text-[#556272]">{item.body}</p>
-              </article>
+            {professionalDevelopment.map((item, idx) => (
+              <RevealBlock key={item.id} delay={idx * 0.05} className="h-full">
+                <TiltCard maxTilt={5} glareOpacity={0.14} fullHeight>
+                  <article className="h-full border border-[#12263F]/12 bg-[#FAFBFD] p-6 sm:p-7 hover:border-[#B86B43]/50 transition-colors">
+                    <p className="text-xs font-mono text-[#98522E]">{item.category}</p>
+                    <h3 className="mt-2 font-serif text-xl sm:text-2xl font-semibold text-[#12263F]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-3 text-sm leading-relaxed text-[#556272]">{item.body}</p>
+                  </article>
+                </TiltCard>
+              </RevealBlock>
             ))}
           </div>
         </div>

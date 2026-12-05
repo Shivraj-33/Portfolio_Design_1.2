@@ -1,5 +1,6 @@
 import { PageBanner } from '../components/PageBanner';
 import { CareerTimeline } from '../components/CareerTimeline';
+import { RevealBlock, TiltCard } from '../components/motion/InteractivePrimitives';
 
 const institutionalPillars = [
   {
@@ -35,21 +36,22 @@ export function Leadership() {
       <section className="border-b border-[#12263F]/12 bg-[#FFFFFF] py-14 sm:py-16">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {institutionalPillars.map((pillar) => (
-              <article
-                key={pillar.number}
-                className="border border-[#12263F]/12 bg-[#FAFBFD] p-6 sm:p-7"
-              >
-                <p className="font-mono text-xs text-[#98522E] tabular-nums">
-                  {pillar.number}. Governance Pillar
-                </p>
-                <h2 className="mt-2 font-serif text-xl sm:text-2xl font-semibold text-[#12263F]">
-                  {pillar.title}
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-[#556272]">
-                  {pillar.description}
-                </p>
-              </article>
+            {institutionalPillars.map((pillar, idx) => (
+              <RevealBlock key={pillar.number} delay={idx * 0.05} className="h-full">
+                <TiltCard maxTilt={5} glareOpacity={0.14} fullHeight>
+                  <article className="h-full border border-[#12263F]/12 bg-[#FAFBFD] p-6 sm:p-7 hover:border-[#B86B43]/50 transition-colors">
+                    <p className="font-mono text-xs text-[#98522E] tabular-nums">
+                      {pillar.number}. Governance Pillar
+                    </p>
+                    <h2 className="mt-2 font-serif text-xl sm:text-2xl font-semibold text-[#12263F]">
+                      {pillar.title}
+                    </h2>
+                    <p className="mt-3 text-sm leading-relaxed text-[#556272]">
+                      {pillar.description}
+                    </p>
+                  </article>
+                </TiltCard>
+              </RevealBlock>
             ))}
           </div>
         </div>
@@ -57,14 +59,14 @@ export function Leadership() {
 
       <section className="bg-[#F4F6F9] py-16 sm:py-20">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
-          <div className="mb-10">
+          <RevealBlock className="mb-10">
             <p className="text-xs font-medium tracking-[0.16em] uppercase text-[#98522E]">
               Executive Timeline
             </p>
             <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-semibold text-[#12263F]">
               Senior Academic &amp; Administrative Mandates
             </h2>
-          </div>
+          </RevealBlock>
           <CareerTimeline />
         </div>
       </section>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { profileData } from '../data/profile';
 
 export function ResearchSection() {
@@ -26,13 +26,19 @@ export function ResearchSection() {
               aria-controls={`research-panel-${domain.id}`}
               id={`research-tab-${domain.id}`}
               onClick={() => setActiveIndex(index)}
-              className={`group flex w-full items-start justify-between gap-4 p-5 sm:p-6 text-left transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#12263F] ${
-                isActive
-                  ? 'bg-[#12263F] text-[#F4F6F9]'
-                  : 'bg-[#FAFBFD] text-[#12263F] hover:bg-white'
+              className={`relative group flex w-full items-start justify-between gap-4 p-5 sm:p-6 text-left transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#12263F] ${
+                isActive ? 'text-[#F4F6F9]' : 'bg-[#FAFBFD] text-[#12263F] hover:bg-white'
               }`}
             >
-              <div>
+              {isActive && (
+                <motion.span
+                  layoutId="research-active-tab-bg"
+                  aria-hidden="true"
+                  transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                  className="absolute inset-0 bg-[#12263F]"
+                />
+              )}
+              <div className="relative z-10">
                 <span
                   className={`block font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums ${
                     isActive ? 'text-[#D68D66]' : 'text-[#556272]'
@@ -46,7 +52,7 @@ export function ResearchSection() {
               </div>
               <span
                 aria-hidden="true"
-                className={`mt-1 font-mono text-xs transition-transform ${
+                className={`relative z-10 mt-1 font-mono text-xs transition-transform ${
                   isActive
                     ? 'text-[#D68D66] translate-x-0.5'
                     : 'text-[#556272] group-hover:translate-x-0.5'
@@ -66,41 +72,44 @@ export function ResearchSection() {
         aria-labelledby={`research-tab-${activeDomain.id}`}
         className="flex flex-col justify-between p-6 sm:p-9 lg:col-span-7"
       >
-        <motion.div
-          key={activeDomain.id}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#98522E] tabular-nums">
-            0{activeIndex + 1}. Active Inquiry Portfolio
-          </p>
-          <h3 className="mt-2 font-serif text-2xl sm:text-3xl font-semibold text-[#12263F]">
-            {activeDomain.title}
-          </h3>
-          <p className="mt-4 text-base leading-relaxed text-[#1A202C]/90">
-            {activeDomain.summary}
-          </p>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeDomain.id}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#98522E] tabular-nums">
+              0{activeIndex + 1}. Active Inquiry Portfolio
+            </p>
+            <h3 className="mt-2 font-serif text-2xl sm:text-3xl font-semibold text-[#12263F]">
+              {activeDomain.title}
+            </h3>
+            <p className="mt-4 text-base leading-relaxed text-[#1A202C]/90">
+              {activeDomain.summary}
+            </p>
 
-          <dl className="mt-7 space-y-5 border-t border-[#12263F]/12 pt-6 text-sm">
-            <div>
-              <dt className="text-xs font-medium uppercase tracking-[0.12em] text-[#556272]">
-                Empirical &amp; Analytical Methodology
-              </dt>
-              <dd className="mt-1.5 leading-relaxed text-[#1A202C]/85">
-                {activeDomain.methodology}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium uppercase tracking-[0.12em] text-[#556272]">
-                Representative Scholarship
-              </dt>
-              <dd className="mt-1.5 font-serif text-base italic text-[#12263F]">
-                {activeDomain.representativeWork}
-              </dd>
-            </div>
-          </dl>
-        </motion.div>
+            <dl className="mt-7 space-y-5 border-t border-[#12263F]/12 pt-6 text-sm">
+              <div>
+                <dt className="text-xs font-medium uppercase tracking-[0.12em] text-[#556272]">
+                  Empirical &amp; Analytical Methodology
+                </dt>
+                <dd className="mt-1.5 leading-relaxed text-[#1A202C]/85">
+                  {activeDomain.methodology}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium uppercase tracking-[0.12em] text-[#556272]">
+                  Representative Scholarship
+                </dt>
+                <dd className="mt-1.5 font-serif text-base italic text-[#12263F]">
+                  {activeDomain.representativeWork}
+                </dd>
+              </div>
+            </dl>
+          </motion.div>
+        </AnimatePresence>
 
         <div className="mt-8 border-t border-[#12263F]/12 pt-4">
           <p className="text-xs font-mono text-[#98522E]">

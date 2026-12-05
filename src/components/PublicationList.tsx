@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Check, Copy, ExternalLink, Search, X } from 'lucide-react';
 import {
   publicationsCatalog,
@@ -102,13 +103,19 @@ export function PublicationList({ isPreview = false, limit = 4 }: PublicationLis
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSelectedCategory(tab.value)}
-                  className={`px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    active
-                      ? 'bg-[#12263F] text-[#F4F6F9]'
-                      : 'text-[#556272] hover:text-[#12263F]'
+                  className={`relative px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    active ? 'text-[#F4F6F9]' : 'text-[#556272] hover:text-[#12263F]'
                   }`}
                 >
-                  {tab.label}
+                  {active && (
+                    <motion.span
+                      layoutId="pub-filter-pill"
+                      aria-hidden="true"
+                      transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                      className="absolute inset-0 bg-[#12263F]"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
                 </button>
               );
             })}
@@ -157,12 +164,16 @@ export function PublicationList({ isPreview = false, limit = 4 }: PublicationLis
         </div>
       ) : (
         <div className="divide-y divide-[#12263F]/12 border-y border-[#12263F]/12 bg-white">
-          {filteredPublications.map((pub) => {
+          {filteredPublications.map((pub, idx) => {
             const apaKey = `${pub.id}-apa`;
             const bibKey = `${pub.id}-bib`;
             return (
-              <article
+              <motion.article
                 key={pub.id}
+                layout
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.28, delay: idx * 0.03, ease: [0.16, 1, 0.3, 1] }}
                 className="grid grid-cols-1 gap-4 p-6 transition-colors hover:bg-[#FAFBFD] sm:p-7 lg:grid-cols-12 lg:items-center"
               >
                 <div className="lg:col-span-2">
@@ -232,154 +243,166 @@ export function PublicationList({ isPreview = false, limit = 4 }: PublicationLis
                     Dossier
                   </button>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>
       )}
 
-      {/* Publication Dossier Modal */}
-      {activePublication && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="publication-modal-title"
-        >
+      {/* Animated Publication Dossier Modal */}
+      <AnimatePresence>
+        {activePublication && (
           <div
-            className="fixed inset-0 bg-[#0B1829]/60 backdrop-blur-[1px]"
-            onClick={() => setActivePublication(null)}
-          />
-          <div className="relative z-10 w-full max-w-2xl border border-[#12263F]/20 bg-[#F4F6F9] p-6 sm:p-9 shadow-xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-start justify-between gap-4 border-b border-[#12263F]/12 pb-5">
-              <div>
-                <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#98522E] tabular-nums">
-                  {activePublication.category} · {activePublication.year}
-                </p>
-                <h3
-                  id="publication-modal-title"
-                  className="mt-2 font-serif text-2xl sm:text-3xl font-semibold text-[#12263F]"
-                >
-                  {activePublication.title}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActivePublication(null)}
-                aria-label="Close publication details"
-                className="flex h-10 w-10 shrink-0 items-center justify-center border border-[#12263F]/20 text-[#1A202C] hover:bg-[#E6ECF2] transition-colors cursor-pointer"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <dl className="mt-6 grid grid-cols-1 gap-4 border-b border-[#12263F]/12 pb-6 sm:grid-cols-2 text-sm">
-              <div>
-                <dt className="text-xs uppercase tracking-wider text-[#556272]">Authors</dt>
-                <dd className="mt-1 font-medium text-[#1A202C]">{activePublication.authors}</dd>
-              </div>
-              <div>
-                <dt className="text-xs uppercase tracking-wider text-[#556272]">
-                  Publisher / Venue
-                </dt>
-                <dd className="mt-1 font-medium text-[#1A202C]">{activePublication.venue}</dd>
-              </div>
-              <div>
-                <dt className="text-xs uppercase tracking-wider text-[#556272]">
-                  {activePublication.identifierLabel}
-                </dt>
-                <dd className="mt-1 font-mono text-[#98522E] tabular-nums">
-                  {activePublication.identifierValue}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs uppercase tracking-wider text-[#556272]">
-                  Publication Status
-                </dt>
-                <dd className="mt-1 text-[#1A202C]">Peer-Reviewed Academic Record</dd>
-              </div>
-            </dl>
-
-            <div className="mt-6">
-              <p className="text-xs uppercase tracking-wider text-[#556272]">Scope &amp; Summary</p>
-              <p className="mt-2 text-sm leading-relaxed text-[#1A202C]/90">
-                {activePublication.abstract}
-              </p>
-            </div>
-
-            <div className="mt-6 border border-[#12263F]/12 bg-white p-4">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-medium uppercase tracking-wider text-[#556272]">
-                  Formatted Citation (APA 7th)
-                </p>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleCopy('modal-apa', formatApaCitation(activePublication))
-                    }
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#98522E] hover:underline cursor-pointer"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="publication-modal-title"
+          >
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 bg-[#0B1829]/60 backdrop-blur-[2px]"
+              onClick={() => setActivePublication(null)}
+            />
+            <motion.div
+              initial={{ opacity: 0, y: 16, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.985 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              className="relative z-10 w-full max-w-2xl border border-[#12263F]/20 bg-[#F4F6F9] p-6 sm:p-9 shadow-xl max-h-[90vh] overflow-y-auto"
+            >
+              <div className="flex items-start justify-between gap-4 border-b border-[#12263F]/12 pb-5">
+                <div>
+                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#98522E] tabular-nums">
+                    {activePublication.category} · {activePublication.year}
+                  </p>
+                  <h3
+                    id="publication-modal-title"
+                    className="mt-2 font-serif text-2xl sm:text-3xl font-semibold text-[#12263F]"
                   >
-                    {copiedKey === 'modal-apa' ? (
-                      <>
-                        <Check className="h-3.5 w-3.5" />
-                        <span>Copied APA</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5" />
-                        <span>Copy APA</span>
-                      </>
-                    )}
-                  </button>
-                  <span className="text-[#556272]/40">|</span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleCopy('modal-bib', formatBibtexCitation(activePublication))
-                    }
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#98522E] hover:underline cursor-pointer"
-                  >
-                    {copiedKey === 'modal-bib' ? (
-                      <>
-                        <Check className="h-3.5 w-3.5" />
-                        <span>Copied BibTeX</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5" />
-                        <span>Copy BibTeX</span>
-                      </>
-                    )}
-                  </button>
+                    {activePublication.title}
+                  </h3>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setActivePublication(null)}
+                  aria-label="Close publication details"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center border border-[#12263F]/20 text-[#1A202C] hover:bg-[#E6ECF2] transition-colors cursor-pointer"
+                >
+                  <X className="h-5 w-5" />
+                </button>
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-[#1A202C]/85">
-                {formatApaCitation(activePublication)}
-              </p>
-            </div>
 
-            <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
-              <a
-                href={activePublication.referenceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-[#12263F] px-5 py-2.5 text-xs font-medium text-[#F4F6F9] hover:bg-[#98522E] transition-colors"
-              >
-                <span>Open Bibliographic Lookup</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
-              <button
-                type="button"
-                onClick={() => setActivePublication(null)}
-                className="border border-[#12263F]/25 px-5 py-2.5 text-xs font-medium text-[#1A202C] hover:bg-white transition-colors cursor-pointer"
-              >
-                Close Dossier
-              </button>
-            </div>
+              <dl className="mt-6 grid grid-cols-1 gap-4 border-b border-[#12263F]/12 pb-6 sm:grid-cols-2 text-sm">
+                <div>
+                  <dt className="text-xs uppercase tracking-wider text-[#556272]">Authors</dt>
+                  <dd className="mt-1 font-medium text-[#1A202C]">{activePublication.authors}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs uppercase tracking-wider text-[#556272]">
+                    Publisher / Venue
+                  </dt>
+                  <dd className="mt-1 font-medium text-[#1A202C]">{activePublication.venue}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs uppercase tracking-wider text-[#556272]">
+                    {activePublication.identifierLabel}
+                  </dt>
+                  <dd className="mt-1 font-mono text-[#98522E] tabular-nums">
+                    {activePublication.identifierValue}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs uppercase tracking-wider text-[#556272]">
+                    Publication Status
+                  </dt>
+                  <dd className="mt-1 text-[#1A202C]">Peer-Reviewed Academic Record</dd>
+                </div>
+              </dl>
+
+              <div className="mt-6">
+                <p className="text-xs uppercase tracking-wider text-[#556272]">Scope &amp; Summary</p>
+                <p className="mt-2 text-sm leading-relaxed text-[#1A202C]/90">
+                  {activePublication.abstract}
+                </p>
+              </div>
+
+              <div className="mt-6 border border-[#12263F]/12 bg-white p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-medium uppercase tracking-wider text-[#556272]">
+                    Formatted Citation (APA 7th)
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleCopy('modal-apa', formatApaCitation(activePublication))
+                      }
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#98522E] hover:underline cursor-pointer"
+                    >
+                      {copiedKey === 'modal-apa' ? (
+                        <>
+                          <Check className="h-3.5 w-3.5" />
+                          <span>Copied APA</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" />
+                          <span>Copy APA</span>
+                        </>
+                      )}
+                    </button>
+                    <span className="text-[#556272]/40">|</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleCopy('modal-bib', formatBibtexCitation(activePublication))
+                      }
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#98522E] hover:underline cursor-pointer"
+                    >
+                      {copiedKey === 'modal-bib' ? (
+                        <>
+                          <Check className="h-3.5 w-3.5" />
+                          <span>Copied BibTeX</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" />
+                          <span>Copy BibTeX</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-[#1A202C]/85">
+                  {formatApaCitation(activePublication)}
+                </p>
+              </div>
+
+              <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
+                <a
+                  href={activePublication.referenceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 bg-[#12263F] px-5 py-2.5 text-xs font-medium text-[#F4F6F9] hover:bg-[#98522E] transition-colors"
+                >
+                  <span>Open Bibliographic Lookup</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setActivePublication(null)}
+                  className="border border-[#12263F]/25 px-5 py-2.5 text-xs font-medium text-[#1A202C] hover:bg-white transition-colors cursor-pointer"
+                >
+                  Close Dossier
+                </button>
+              </div>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
     </div>
   );
 }
